@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Saper bez zgadywania</title>
+<meta name="description" content="Saper, w którym każdą planszę da się rozwiązać samą logiką. Podpowiedzi pokazują ruch i tłumaczą, skąd wynika.">
+<meta property="og:title" content="Saper bez zgadywania">
+<meta property="og:description" content="Każdą planszę da się rozwiązać samą logiką.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%238ac966'/><path d='M10 27V6' stroke='%237a5238' stroke-width='3.5' stroke-linecap='round'/><path fill='%23f0522f' d='M11 6q7-3 15 1l-3 5 3 5q-8-3-15 0z'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<h1 class="sr">Saper</h1>
+<div class="win">
+  <header>
+    <div class="sky" aria-hidden="true"><i id="sun"></i><i class="cloud"></i><i class="cloud two"></i></div>
+    <nav>
+      <button id="menuBtn" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 7.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm0 6.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm0 6.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg><span>Gra</span></button>
+      <button id="hint" title="Podpowiedź (H)"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2ZM8.5 18.5h7V20h-7zM10 21h4v1.5h-4z"/></svg><span>Podpowiedź</span></button>
+      <button id="sound" title="Dźwięk"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3Z"/><path class="on" d="M14.5 8.2v7.6a4.3 4.3 0 0 0 0-7.6Zm0-4.7v2a6.9 6.9 0 0 1 0 13v2a8.9 8.9 0 0 0 0-17Z"/><path class="off" d="m15 9 6 6m0-6-6 6" stroke="#fff" stroke-width="2"/></svg><span>Dźwięk</span></button>
+      <button id="help"><span>Pomoc</span></button>
+    </nav>
+    <div class="panel">
+      <select id="level" aria-label="Poziom trudności"></select>
+      <div id="left" class="led" role="img"></div>
+      <button id="new" aria-label="Nowa gra" title="Nowa gra (N)"><canvas id="face" class="px" style="--w:18;--h:18"></canvas>
+        <svg id="mole" viewBox="0 0 72 64" aria-hidden="true">
+          <g class="body"><path fill="#6d5546" d="M15 66V37a21 21 0 0 1 42 0v29z"/><path fill="#8a6f5c" d="M23 66V48a13 12 0 0 1 26 0v18z"/>
+            <ellipse cx="36" cy="43" rx="11" ry="8" fill="#e9cdb4"/><ellipse cx="36" cy="39" rx="5" ry="3.8" fill="#f0708a"/>
+            <g class="m-ready"><g class="eyes"><circle cx="26" cy="33" r="2.7"/><circle cx="46" cy="33" r="2.7"/></g><path class="ln" d="M32 46q4 3 8 0"/></g>
+            <g class="m-press"><circle cx="26" cy="32" r="5" fill="#fff"/><circle cx="46" cy="32" r="5" fill="#fff"/><circle cx="26" cy="33" r="2.5"/><circle cx="46" cy="33" r="2.5"/><ellipse cx="36" cy="47" rx="2.5" ry="3"/></g>
+            <g class="m-won"><path d="M17 29h38v3q-1 7-8 7-7 0-8-6h-6q-1 6-8 6-7 0-8-7z"/><path class="ln" d="M30 45q6 6 12 0"/></g>
+            <g class="m-lost"><path class="ln" d="m23 30 6 6m0-6-6 6m20-6 6 6m0-6-6 6M32 49q4-4 8 0"/><path fill="#3a2d26" opacity=".5" d="m17 44 7 3-6 4zm33-2 6 4-7 3z"/></g>
+            <g class="hat"><path fill="#ffc52e" d="M16 26a20 17 0 0 1 40 0z"/><path fill="#eda50f" d="M12 25h48v4q-24-4-48 0z"/><circle cx="36" cy="17" r="5.5" fill="#fff6cf" stroke="#c98a0a" stroke-width="2"/></g></g>
+          <path fill="#a9764d" d="M3 66q4-13 17-11 6-5 16-3 10-3 17 3 13-1 16 11z"/><path fill="#8b5d3b" d="M14 62q3-3 6 0m14-3q3-3 6 0m12 3q3-3 6 0"/>
+        </svg>
+      </button>
+      <div id="time" class="led" role="img"></div>
+    </div>
+  </header>
+  <main id="sea"><canvas id="c" tabindex="0" role="application" aria-label="Plansza. Strzałki przesuwają kursor, spacja odkrywa pole, F stawia flagę, H daje podpowiedź."></canvas></main>
+  <div id="menu" role="menu" hidden></div>
+</div>
+<div id="tip"><p id="msg" role="status"></p><div id="after" hidden><button id="next">Nowa gra</button><button id="result" class="plain">Wynik</button></div></div>
+<section id="card" role="dialog" aria-labelledby="verdict" tabindex="-1" hidden>
+  <button id="close" aria-label="Zamknij i zobacz planszę" title="Zobacz planszę"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+  <h2 id="verdict"></h2>
+  <p id="got"></p>
+  <p id="note"></p>
+  <dl id="stats"></dl>
+  <button id="again">Nowa gra</button>
+  <div class="pair"><button id="back" class="plain">Cofnij ruch</button><button id="peek" class="plain">Zobacz planszę</button></div>
+</section>
+<canvas id="fx" aria-hidden="true"></canvas>
+<p id="live" class="sr" aria-live="polite"></p>
+<dialog id="rules" aria-label="Zasady">
+  <h2>Zasady</h2>
+  <div class="body">
+    <p>Odkryj wszystkie pola bez min. Cyfra mówi, ile min leży na ośmiu polach wokół niej. Pierwszy ruch jest zawsze bezpieczny, a dalej nigdy nie trzeba zgadywać.</p>
+    <dl>
+      <dt>Odkryj pole</dt><dd>kliknięcie lub spacja</dd>
+      <dt>Postaw flagę</dt><dd>prawy przycisk, przytrzymanie palca lub F</dd>
+      <dt>Odkryj sąsiadów</dt><dd>kliknij cyfrę z kompletem flag</dd>
+      <dt>Podpowiedź</dt><dd>H, a drugi raz wykonuje ruch</dd>
+      <dt>Nowa gra</dt><dd>N</dd>
+    </dl>
+    <p>Rekord i statystyki liczą się tylko w grze bez podpowiedzi i cofania.</p>
+    <form method="dialog"><button><span>OK</span></button></form>
+  </div>
+</dialog>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
